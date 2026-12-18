@@ -1,0 +1,29 @@
+# Large weights, caches, datasets, and runtime outputs
+checkpoints/
+caches/
+datasets/
+outputs/
+recordings/
+third_party/
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.npz
+*.lat.npy
+*.lat.tmp.npy
+*.mjpgbin
+*.jsonl
+*.parquet
+
+# Python & IDE
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN" data-phase="idle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEMPO-SFT 真机 4 任务控制台</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <span class="status-dot" aria-hidden="true"></span>
+      <h1>TEMPO-SFT 实时控制台</h1>
+      <span class="divider-v" aria-hidden="true"></span>
+      <span id="phase-text" class="phase-readout">待机就绪</span>
+    </div>
+
+    <div class="topbar-right num">
+      <span id="model-meta" class="meta-item">pi05_piper_tempo · epoch5</span>
+      <span class="divider-v" aria-hidden="true"></span>
+      <span id="ep-title" class="ep-tag">EP 00</span>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <section class="col-main">
+      <div class="cam-pair" aria-label="双目实时画面">
+        <figure class="surface cam-unit">
+          <div class="cam-frame">
+            <img id="image-head" class="cam-img" src="/video/head" alt="头部相机">
+            <span id="rec-head" class="rec-pill" hidden>REC</span>
+            <div id="ph-head" class="cam-empty">
+              <span>等待头部相机流</span>
+            </div>
+          </div>
+          <figcaption class="cam-bar">
+            <span class="cam-label">头部相机 (Head)</span>
+            <span id="rate-head" class="cam-fps num">-- FPS</span>
+          </figcaption>
+        </figure>
+
+        <figure class="surface cam-unit">
+          <div class="cam-frame">
+            <img id="image-left_wrist" class="cam-img" src="/video/left_wrist" alt="腕部相机">
+            <span id="rec-left_wrist" class="rec-pill" hidden>REC</span>
+            <div id="ph-left_wrist" class="cam-empty">
+              <span>等待腕部相机流</span>
+            </div>
+          </div>
+          <figcaption class="cam-bar">
+            <span class="cam-label">腕部相机 (Left Wrist)</span>
+            <span id="rate-left_wrist" class="cam-fps num">-- FPS</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <section class="surface posture-sheet" aria-label="从臂姿态监控">
+        <div class="sheet-head">
+          <h2>机械臂当前姿态</h2>
+          <span class="sheet-summary num">对比启动基准位姿</span>
+        </div>
+        <div class="joint-header" aria-hidden="true">
+          <span>关节</span>
+          <span>起点位姿</span>
+          <span>当前位姿</span>
+          <span>相对起点偏移</span>
+          <span class="text-right">差值</span>
+        </div>
+        <div id="joint-rows" class="joint-body" role="list"></div>
+      </section>
+
+      <section class="surface videos-sheet" aria-label="双视角录像列表">
+        <div class="sheet-head">
+          <h2>双视角视频导出</h2>
+          <span id="export-summary" class="sheet-summary num">已完成 0 · 待导出 0</span>
+        </div>
+        <div id="episodes-list" class="episodes-list">
+          <div class="empty-hint">按 [1]-[4] 启动任务并停止后，将自动导出同步 1280×480 双视角 MP4</div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="col-side">
+      <section class="surface stats-card" aria-label="实时统计">
+        <div class="kpi-strip">
+          <div class="kpi-cell">
+            <span class="kpi-name">本条运行时长</span>
+            <strong id="kpi-elapsed" class="kpi-num num">0.0 s</strong>
+            <span id="kpi-chunk" class="kpi-sub num">CHK 000 · 0 步</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-name">双目已录帧</span>
+            <strong id="kpi-rec" class="kpi-num num">0</strong>
+            <span id="kpi-rec-sub" class="kpi-sub num">H 0 · W 0</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-name">本轮次数</span>
+            <strong id="kpi-runs" class="kpi-num num">0</strong>
+            <span id="kpi-okfail" class="kpi-sub num">成 0 · 败 0</span>
+          </div>
+        </div>
+        <div id="active-prompt" class="prompt-banner">当前待机：请选择下方任务 [1]-[4] 启动推理</div>
+      </section>
+
+      <section class="surface tasks-card" aria-label="4 个 TEMPO 任务选择">
+        <div class="sheet-head">
+          <h2>选择任务启动推理</h2>
+          <span class="sheet-summary">快捷键 [1] - [4]</span>
+        </div>
+        <div id="task-grid" class="task-grid">
+          <button class="task-btn" data-key="1" data-task-id="0" type="button">
+            <div class="task-top">
+              <span class="key-mark">1</span>
+              <span class="task-id num">Task 0</span>
+            </div>
+            <strong class="task-title">绿方块 → 绿纸杯</strong>
+          </button>
+          <button class="task-btn" data-key="2" data-task-id="1" type="button">
+            <div class="task-top">
+              <span class="key-mark">2</span>
+              <span class="task-id num">Task 1</span>
+            </div>
+            <strong class="task-title">绿试管 → 白篮子</strong>
+          </button>
+          <button class="task-btn" data-key="3" data-task-id="2" type="button">
+            <div class="task-top">
+              <span class="key-mark">3</span>
+              <span class="task-id num">Task 2</span>
+            </div>
+            <strong class="task-title">纸杯叠蓝盘纸杯</strong>
+          </button>
+          <button class="task-btn" data-key="4" data-task-id="3" type="button">
+            <div class="task-top">
+              <span class="key-mark">4</span>
+              <span class="task-id num">Task 3</span>
+            </div>
+            <strong class="task-title">红球 → 红纸杯</strong>
+          </button>
+        </div>
+      </section>
+
+      <section class="surface flow-card" aria-label="录制与停臂控制">
+        <div class="sheet-head">
+          <h2>录制与停臂控制</h2>
+          <span id="ep-id-readout" class="sheet-summary num">就绪</span>
+        </div>
+
+        <button id="btn-v" class="switch-bar" data-key="v" type="button" role="switch" aria-checked="true">
+          <span class="switch-left">
+            <span class="key-mark">V</span>
+            <span class="ctrl-title">同步双视角录屏（停臂自动导 MP4）</span>
+          </span>
+          <span class="switch-right">
+            <span id="rec-badge" class="num">开启</span>
+            <span class="switch-pill" aria-hidden="true"><span class="switch-knob"></span></span>
+          </span>
+        </button>
+
+        <button id="btn-space" class="stop-main-btn" data-key="space" type="button">
+          <span class="key-mark">Space</span>
+          <span class="ctrl-title">立即停止并保存双视角视频</span>
+        </button>
+
+        <div class="save-row">
+          <button id="btn-c" class="save-btn save-ok" data-key="c" type="button">
+            <span class="key-mark">C</span>
+            <span>成功并保存</span>
+          </button>
+          <button id="btn-f" class="save-btn save-fail" data-key="f" type="button">
+            <span class="key-mark">F</span>
+            <span>失败并保存</span>
+          </button>
+        </div>
+
+        <div class="util-row">
+          <button id="btn-x" class="util-btn" data-key="x" type="button">
+            <span class="key-mark">X</span><span>丢弃</span>
+          </button>
+          <button id="btn-r" class="util-btn" data-key="r" type="button">
+            <span class="key-mark">R</span><span>回起点</span>
+          </button>
+          <button id="btn-q" class="util-btn util-danger" data-key="q" type="button">
+            <span class="key-mark">Q</span><span>退出</span>
+          </button>
+        </div>
+
+        <div class="infer-grid num" aria-label="推理延迟遥测">
+          <div class="infer-cell">
+            <span class="infer-k">往返 RTT</span>
+            <strong id="m-rtt" class="infer-v">-- ms</strong>
+          </div>
+          <div class="infer-cell">
+            <span class="infer-k">策略耗时</span>
+            <strong id="m-policy" class="infer-v">-- ms</strong>
+          </div>
+          <div class="infer-cell">
+            <span class="infer-k">SAM 帧/延迟</span>
+            <strong id="m-sam" class="infer-v">--</strong>
+          </div>
+        </div>
+
+        <div class="node-footer num">
+          <span>30Hz 实时控制 · 空闲时段后台导出 MP4</span>
+          <span id="cmd-toast" class="cmd-toast" role="status" aria-live="polite">就绪</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

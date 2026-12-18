@@ -1,0 +1,16 @@
+# Data preparation and SAM2 feature precomputation configuration (TEMPO_SFT)
+
+dataset:
+  raw_dir: "datasets/raw_piper"            # (str) directory containing task_* LeRobot v2.1 folders
+  merged_dir: "datasets/piper_tempo_all"   # (str) output merged LeRobot v2.1 dataset directory
+  workers: 8                               # (int) parallel worker processes for video verification
+  skip_video_check: false                  # (bool) skip PyAV frame-count validation during merge
+
+sam2:
+  repo: "third_party/sam2"                 # (str) path to local facebookresearch/sam2 clone
+  checkpoint: "checkpoints/sam2.1_hiera_tiny.pt"  # (str) path to sam2.1_hiera_tiny.pt weights
+  cache_dir: "caches/sam2/piper_tempo_all" # (str) output directory for episode_*.lat.npy/.npz caches
+  device: "cuda:0"                         # (str) CUDA device used for SAM2 encoding
+
+logging:
+  level: "INFO"                            # (str) console log level: DEBUG | INFO | WARNING | ERROR

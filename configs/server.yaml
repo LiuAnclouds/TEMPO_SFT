@@ -1,0 +1,28 @@
+# Multi-GPU WebSocket inference server configuration for pi05_piper_tempo
+
+model:
+  config_name: "pi05_piper_tempo"          # (str) OpenPI model configuration name
+  checkpoint: "checkpoints/epoch5"         # (str) trained SFT checkpoint directory (model.safetensors + assets/)
+  sam_ckpt: "checkpoints/sam2.1_hiera_tiny.pt"  # (str) path to SAM2.1 Hiera Tiny weights
+  sam_repo: "third_party/sam2"             # (str) path to facebookresearch/sam2 repository
+
+network:
+  host: "127.0.0.1"                        # (str) WebSocket bind address (tunnel or LAN IP)
+  port: 8000                               # (int) WebSocket server TCP port
+
+devices:
+  policy: "cuda:0"                         # (str) device for pi0.5 Gemma/Action Expert denoiser
+  vision: "cuda:0"                         # (str) device for SigLIP visual backbone
+  sam_memory: "cuda:2"                     # (str) device for SAM2 memory attention & token ring
+  sam_encoder: "cuda:3"                    # (str) device for SAM2 image encoder
+
+inference:
+  sampling_steps: 10                       # (int) flow-matching denoising steps per 16-action chunk
+  sam_batch_size: 2                        # (int) streaming SAM2 micro-batch size
+  compile_denoiser: true                   # (bool) enable torch.compile reduce-overhead on denoiser
+
+output:
+  status_dir: "outputs/server"             # (str) directory where server_ready.json is written
+
+logging:
+  level: "INFO"                            # (str) console log level: DEBUG | INFO | WARNING | ERROR

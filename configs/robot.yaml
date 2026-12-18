@@ -1,0 +1,53 @@
+# Edge robot controller and 4-task Web console configuration for AgileX Piper
+
+endpoint:
+  server_url: "ws://127.0.0.1:8001"        # (str) TEMPO WebSocket server URL (or SSH tunnel endpoint)
+
+robot:
+  can_interface: "can-l-student"           # (str) follower arm SocketCAN interface name
+  control_hz: 30                           # (float) closed-loop action send frequency (Hz)
+  data_timeout_s: 1.0                      # (float) max camera/CAN staleness threshold (seconds)
+  opencv_threads: 1                        # (int) OpenCV internal worker thread limit on edge CPU
+  return_home_deg_s: 25.0                  # (float) peak joint speed for smooth [R] return-home ramp
+  return_home_gripper_m_s: 0.04            # (float) peak gripper speed (m/s) for [R] return-home ramp
+
+cameras:
+  head: "/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._Dabai_DC1_CC1WC5201B5-video-index0"       # (str) fixed head camera V4L2 device node
+  left_wrist: "/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._Dabai_DC1_CC1N16200S2-video-index0" # (str) wrist camera V4L2 device node
+
+camera_stream:
+  width: 640                               # (int) captured frame width in pixels
+  height: 480                              # (int) captured frame height in pixels
+  fps: 30                                  # (int) camera hardware FPS
+  fourcc: "MJPG"                           # (str) V4L2 pixel format
+  buffers: 4                               # (int) V4L2 driver ring buffers
+  jpeg_quality: 85                         # (int) preview/recording JPEG quality (1-100)
+  exposure_auto_priority: 0                # (int) 0 keeps fixed 30 FPS under dim lighting
+
+policy:
+  image_max_side: 224                      # (int) max image side length sent to VLA server (0 disables resize)
+  jpeg_quality: 85                         # (int) JPEG transport quality for policy inference
+
+teleop:
+  control_mode: "move_js"                  # (str) Piper SDK control mode ("move_js" -> 0xAD MIT mode)
+  gripper_effort: 1000                     # (int) gripper torque/effort setting
+
+tasks:
+  "0": "Pick up the green rectangular block from the slowly moving blue plate and place it in the green paper cup."
+  "1": "Pick up the green test tube and place it in the slowly moving white basket."
+  "2": "Pick up the paper cup from the wooden table and stack it on top of the other paper cup on the slowly moving blue plate."
+  "3": "Pick up the small red spherical block from the slowly moving blue plate and place it in the red paper cup."
+
+web:
+  enabled: true                            # (bool) enable interactive HTTP control console
+  host: "0.0.0.0"                          # (str) HTTP bind address
+  port: 8765                               # (int) HTTP port
+
+recording:
+  output_dir: "outputs/recordings"         # (str) session folder for MJPEG streams & dual-view MP4s
+  auto_record: true                        # (bool) record dual-camera video whenever a task starts
+  crf: 18                                  # (int) H.264 CRF quality for exported MP4s
+  threads: 2                               # (int) x264 encoder threads during idle MP4 export
+
+logging:
+  level: "INFO"                            # (str) console log level: DEBUG | INFO | WARNING | ERROR

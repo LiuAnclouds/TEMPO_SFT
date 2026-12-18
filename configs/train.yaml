@@ -1,0 +1,28 @@
+# Supervised fine-tuning configuration for pi05_piper_tempo (4-task Piper SFT)
+
+experiment:
+  config_name: "pi05_piper_tempo"          # (str) registered OpenPI TrainConfig preset
+  exp_name: "piper_all_7ep"                # (str) experiment name under checkpoint_base_dir
+
+paths:
+  checkpoint_base_dir: "checkpoints"       # (str) root directory for training checkpoints
+  assets_base_dir: "configs"               # (str) root directory containing norm_stats assets
+  lerobot_home: "datasets"                 # (str) LeRobot dataset root (contains piper_tempo_all/)
+  data_root: "caches"                      # (str) cache root containing sam2/piper_tempo_all/
+  sam2_repo: "third_party/sam2"            # (str) path to facebookresearch/sam2 repository
+  sam2_ckpt: "checkpoints/sam2.1_hiera_tiny.pt"  # (str) path to SAM2.1 tiny checkpoint
+
+training:
+  epochs: 7                                # (int) total training epochs (1932 steps/epoch at bs=128)
+  batch_size: 32                           # (int) per-step micro-batch size per GPU
+  grad_accum_steps: 4                      # (int) gradient accumulation steps (effective batch=128)
+  num_workers: 12                          # (int) PyTorch DataLoader workers
+  rolling_save_steps: 483                  # (int) rolling checkpoint interval in optimizer steps
+  fused_adamw: true                        # (bool) enable CUDA fused AdamW optimizer
+  skip_masked_cams: true                   # (bool) skip zero-padded unused camera views (e.g. right wrist)
+  grad_checkpoint: false                   # (bool) enable gradient checkpointing to reduce VRAM
+  resume: false                            # (bool) auto-resume from latest checkpoint if present
+  nproc_per_node: 1                        # (int) GPUs per node launched by torchrun
+
+logging:
+  level: "INFO"                            # (str) console log level: DEBUG | INFO | WARNING | ERROR
